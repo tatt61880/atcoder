@@ -37,13 +37,7 @@
     if (targetContestId === null) {
       await appendAcList(contentsElem, submissionsList);
     } else {
-      await appendSubmissionInfo(
-        contentsElem,
-        submissionsList,
-        baseUrl,
-        targetContestId,
-        targetProblemId
-      );
+      await appendSubmissionInfo(contentsElem, submissionsList, baseUrl, targetContestId, targetProblemId);
     }
   }
 
@@ -154,10 +148,7 @@
       const beginIndex = tablePager.getBeginIndex();
       const endIndex = tablePager.getEndIndex(contestEntries.length);
 
-      for (const [contestId, submissions] of contestEntries.slice(
-        beginIndex,
-        endIndex
-      )) {
+      for (const [contestId, submissions] of contestEntries.slice(beginIndex, endIndex)) {
         const tr = tbody.insertRow();
 
         // コンテスト毎のまとめ
@@ -169,10 +160,7 @@
           a.classList.add('contest-link');
 
           a.dataset.contestNameLong = contestName;
-          a.dataset.contestNameShort = getContestNameShort(
-            contestId,
-            contestName
-          );
+          a.dataset.contestNameShort = getContestNameShort(contestId, contestName);
           td.appendChild(a);
         }
 
@@ -204,13 +192,7 @@
   }
 
   // 提出内容
-  async function appendSubmissionInfo(
-    contentsElem,
-    submissionsList,
-    baseUrl,
-    targetContestId,
-    targetProblemId
-  ) {
+  async function appendSubmissionInfo(contentsElem, submissionsList, baseUrl, targetContestId, targetProblemId) {
     let foundCount = 0;
 
     for (const submission of submissionsList) {
@@ -242,16 +224,8 @@
         appendExternalLink(contentsElem, 'コンテストリンク: ', contestUrl);
 
         const mySubmissionUrl = contestUrl + 'submissions?f.User=' + myId;
-        const mySubmissionUrlText = String(mySubmissionUrl).replace(
-          new RegExp('^https://atcoder.jp/contests/[^/]+(/.+)'),
-          '$1'
-        );
-        appendExternalLink(
-          contentsElem,
-          '提出一覧リンク: ',
-          mySubmissionUrl,
-          mySubmissionUrlText
-        );
+        const mySubmissionUrlText = String(mySubmissionUrl).replace(new RegExp('^https://atcoder.jp/contests/[^/]+(/.+)'), '$1');
+        appendExternalLink(contentsElem, '提出一覧リンク: ', mySubmissionUrl, mySubmissionUrlText);
       }
 
       // 問題名
@@ -264,10 +238,7 @@
       // 問題URL
       {
         const problemUrl = getProblemUrl(contestId, problemId);
-        const urlText = String(problemUrl).replace(
-          new RegExp('^https://atcoder.jp/contests/[^/]+(/.+)'),
-          '$1'
-        );
+        const urlText = String(problemUrl).replace(new RegExp('^https://atcoder.jp/contests/[^/]+(/.+)'), '$1');
         appendExternalLink(contentsElem, '問題リンク: ', problemUrl, urlText);
       }
 
@@ -278,16 +249,8 @@
 
       // 提出URL
       {
-        const submissionUrlText = String(submissionUrl).replace(
-          new RegExp('^https://atcoder.jp/contests/[^/]+(/.+)'),
-          '$1'
-        );
-        appendExternalLink(
-          contentsElem,
-          '提出リンク: ',
-          submissionUrl,
-          submissionUrlText
-        );
+        const submissionUrlText = String(submissionUrl).replace(new RegExp('^https://atcoder.jp/contests/[^/]+(/.+)'), '$1');
+        appendExternalLink(contentsElem, '提出リンク: ', submissionUrl, submissionUrlText);
       }
 
       // 提出したソースコード
@@ -352,12 +315,7 @@
     }
   }
 
-  function appendExternalLink(
-    parentElem,
-    labelText,
-    url,
-    urlText = String(url)
-  ) {
+  function appendExternalLink(parentElem, labelText, url, urlText = String(url)) {
     let elem = parentElem;
 
     if (labelText !== null) {
@@ -451,10 +409,7 @@
     if (contestId === null) return null;
     if (problemId === null) return null;
 
-    return new URL(
-      `contests/${contestId}/tasks/${problemId}`,
-      'https://atcoder.jp/'
-    );
+    return new URL(`contests/${contestId}/tasks/${problemId}`, 'https://atcoder.jp/');
   }
 
   function parseUrlFile(text) {
@@ -465,9 +420,7 @@
   }
 
   async function getSubmissionUrl(baseUrl, contestId, problemId) {
-    const res = await fetchText(
-      new URL(`submissions/${contestId}/${problemId}.url`, baseUrl)
-    );
+    const res = await fetchText(new URL(`submissions/${contestId}/${problemId}.url`, baseUrl));
 
     if (res !== null) {
       return parseUrlFile(res);
@@ -477,15 +430,11 @@
   }
 
   async function getSubmissionsList(baseUrl) {
-    return await fetchJson(
-      new URL('submissions/kuinSubmissions.json', baseUrl)
-    );
+    return await fetchJson(new URL('submissions/kuinSubmissions.json', baseUrl));
   }
 
   async function getSrc(baseUrl, contestId, problemId) {
-    return await fetchText(
-      new URL(`submissions/${contestId}/${problemId}.kn`, baseUrl)
-    );
+    return await fetchText(new URL(`submissions/${contestId}/${problemId}.kn`, baseUrl));
   }
 
   async function fetchResponse(url) {
@@ -496,10 +445,7 @@
         return response;
       }
 
-      console.error(
-        `Fetch failed: ${response.status} ${response.statusText}`,
-        String(url)
-      );
+      console.error(`Fetch failed: ${response.status} ${response.statusText}`, String(url));
     } catch (error) {
       console.error(error);
     }
@@ -585,9 +531,7 @@
       for (const a of document.querySelectorAll('a.submit-link')) {
         const problemIndex = a.dataset.problemIndex;
         const problemName = a.dataset.problemName;
-        a.textContent = checked
-          ? `${problemIndex}: ${problemName}`
-          : problemIndex;
+        a.textContent = checked ? `${problemIndex}: ${problemName}` : problemIndex;
       }
     }
   }
