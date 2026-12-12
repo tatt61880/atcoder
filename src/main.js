@@ -293,7 +293,7 @@
         pre.classList.add('code');
         codeContainer.appendChild(pre);
 
-        const editor = tryElemToKuinEditor(pre);
+        const editor = await tryElemToKuinEditor(pre);
         if (editor !== null) {
           editor.setValue(src);
           editor.navigateTo(0, 0);
@@ -371,12 +371,13 @@
     };
   }
 
-  function tryElemToKuinEditor(elem) {
-    if (window.ace === undefined) {
+  async function tryElemToKuinEditor(elem) {
+    const ace = await window.loadKuinAce?.();
+    if (!ace) {
       return null;
     }
 
-    const editor = window.ace.edit(elem);
+    const editor = ace.edit(elem);
     editor.setTheme('ace/theme/kuin');
     editor.session.setMode('ace/mode/kuin');
     editor.setReadOnly(true);
