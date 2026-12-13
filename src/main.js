@@ -475,25 +475,35 @@
     }
   }
 
-  function appendContestNameOption(contentsElem) {
-    const storageKey = 'showShortContestName';
+  function bindCheckboxSetting(input, storageKey, onChange) {
+    try {
+      input.checked = localStorage.getItem(storageKey) === 'true';
+    } catch {
+      // 保存済みの設定を読めない場合は未チェックのままにする。
+    }
 
+    input.addEventListener('change', () => {
+      try {
+        localStorage.setItem(storageKey, input.checked ? 'true' : 'false');
+      } catch {
+        // 設定を保存できなくても、この画面には反映する。
+      }
+      onChange();
+    });
+  }
+
+  function appendContestNameOption(contentsElem) {
     const label = document.createElement('label');
     label.className = 'option-label';
 
     const input = document.createElement('input');
     input.id = 'show-contest-name-checkbox';
     input.type = 'checkbox';
-    input.checked = localStorage.getItem(storageKey) === 'true';
+    bindCheckboxSetting(input, 'showShortContestName', updateContestNameVisibility);
 
     label.appendChild(input);
     label.append('コンテスト名を省略');
     contentsElem.appendChild(label);
-
-    input.addEventListener('change', () => {
-      localStorage.setItem(storageKey, input.checked ? 'true' : 'false');
-      updateContestNameVisibility();
-    });
 
     return updateContestNameVisibility;
 
@@ -508,24 +518,17 @@
   }
 
   function appendProblemNameOption(contentsElem) {
-    const storageKey = 'showProblemName';
-
     const label = document.createElement('label');
     label.className = 'option-label';
 
     const input = document.createElement('input');
     input.id = 'show-problem-name-checkbox';
     input.type = 'checkbox';
-    input.checked = localStorage.getItem(storageKey) === 'true';
+    bindCheckboxSetting(input, 'showProblemName', updateProblemNameVisibility);
 
     label.appendChild(input);
     label.append('問題名を表示');
     contentsElem.appendChild(label);
-
-    input.addEventListener('change', () => {
-      localStorage.setItem(storageKey, input.checked ? 'true' : 'false');
-      updateProblemNameVisibility();
-    });
 
     return updateProblemNameVisibility;
 
