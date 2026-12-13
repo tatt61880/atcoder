@@ -242,13 +242,15 @@
         appendExternalLink(contentsElem, '問題リンク: ', problemUrl, urlText);
       }
 
+      // AWC0100 の H〜O は非掲載の案内だけで、提出リンクはない。
+      const noticeOnly = contestId === 'awc0100' && /^awc0100_[h-o]$/.test(problemId);
       const [submissionUrl, src] = await Promise.all([
-        getSubmissionUrl(baseUrl, contestId, problemId),
+        noticeOnly ? null : getSubmissionUrl(baseUrl, contestId, problemId),
         getSrc(baseUrl, contestId, problemId),
       ]);
 
       // 提出URL
-      {
+      if (!noticeOnly) {
         const submissionUrlText = String(submissionUrl).replace(new RegExp('^https://atcoder.jp/contests/[^/]+(/.+)'), '$1');
         appendExternalLink(contentsElem, '提出リンク: ', submissionUrl, submissionUrlText);
       }

@@ -370,6 +370,10 @@ def update_submission_files(
         ):
             continue
 
+        # AWC0100 の H〜O は非掲載の案内を提出コードで上書きしない。
+        if contest_id == "awc0100" and re.fullmatch(r"awc0100_[h-o]", problem_id):
+            continue
+
         extension = find_extension(language, extension_pairs)
         url = make_submission_url(contest_id, submission_id)
         source_path = make_source_path(contest_id, problem_id, extension)
