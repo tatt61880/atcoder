@@ -1,17 +1,38 @@
 # AtCoder で提出したコードのまとめ
 
-## Site
+[tatt61880](https://x.com/tatt61880) が AtCoder に提出して AC したコードをまとめています。公開ページでは、このうち Kuin のコードをコンテスト別に閲覧できます。
 
-https://tatt61880.github.io/atcoder/
+[AC 提出一覧を開く](https://tatt61880.github.io/atcoder/) ・ [tatt61880 - AtCoder](https://atcoder.jp/users/tatt61880)
 
-## Overview
+## コードの探し方
 
-[tatt61880](https://x.com/tatt61880) が AtCoder に提出して AC したコードをまとめています。
+- コンテスト名を選ぶと、そのコンテストのコードをまとめて読めます。[ABC285 の一覧](https://tatt61880.github.io/atcoder/?contest=abc285) には A と B が掲載されています。
+- 問題記号を選ぶと、[ABC285 の B 問題](https://tatt61880.github.io/atcoder/?contest=abc285&task=abc285_b) のように 1 問だけ開けます。「問題名を表示」をオンにすると、一覧にも問題名が表示されます。
 
-AtCoder のユーザーページ: [tatt61880 - AtCoder](https://atcoder.jp/users/tatt61880)
+## ファイルの構成
 
-## Contents
+| ファイル | 役割 |
+| --- | --- |
+| [index.html](index.html)、[src/main.js](src/main.js)、[css/](css/) | 一覧と詳細ページの表示。ページ切り替えは [lib/table-pager.js](lib/table-pager.js) が担当します。 |
+| [submissions/](submissions/) | コンテストIDごとに、問題IDをファイル名とするコードと提出ページへのリンクを保存します。例は [abc285_b.kn](submissions/abc285/abc285_b.kn) と `abc285_b.url` です。 |
+| [submissions/kuinSubmissions.json](submissions/kuinSubmissions.json) | 公開ページが読み込む Kuin の提出一覧です。更新時に `.kn` ファイルとコンテスト・問題情報から生成します。 |
 
-submissions フォルダ内のサブフォルダ名が各コンテストの ID です。
+[kuin-web](https://github.com/tatt61880/kuin-web/blob/main/src/ace-loader.js) から Ace Editor を読み込み、コードを色分けします。Ace を読み込めない場合はプレーンテキストで表示します。
 
-各問題の最新 AC コードのみを収録しています。
+## 提出データの更新
+
+Windows で Python 3 を `python` コマンドから使えるようにし、[update_data.bat](update_data.bat) を実行します。
+
+1. [download_submissions.py](download_submissions.py) が AtCoder Problems から提出履歴を取得します。初回は何日前から取得するかを入力します（既定は 10 日前）。次回以降は `tmp/submissions.json` の最新提出の 7 日前から再取得し、提出IDで統合します。
+2. [update_resources_if_needed.py](update_resources_if_needed.py) がコンテストや問題の情報に不足があれば補助 JSON を更新します。
+3. [update_submission_files.py](update_submission_files.py) がコンテストIDと問題IDの組ごとに最新の AC 提出を選び、新規・変更分のコードと `.url` を保存して一覧を再生成します。言語と拡張子の対応は [extensions.csv](extensions.csv) にあります。
+
+言語が変わると以前の拡張子のファイルも残ります。また、一覧の生成時には Git の管理対象外の `.kn` も読み取ります。公開前に、一覧に載せる各問題の `.kn` と `.url` が両方ともコミットに含まれることを確認してください。
+
+## ローカルでの確認と公開
+
+リポジトリのルートで `python -m http.server 8000 --bind 127.0.0.1` を実行し、ブラウザで <http://127.0.0.1:8000/> を開きます。
+
+画面側の検査と自動整形には Node.js を使います。`npm ci` の後に `npm run lint` を実行してください。`make` は提出データの更新も行います。
+
+`main` にプッシュすると [GitHub Actions](.github/workflows/pages-hash.yml) がコミット済みのファイルを GitHub Pages に公開します。
