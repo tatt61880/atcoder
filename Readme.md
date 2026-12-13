@@ -27,8 +27,6 @@ Windows で Python 3 を `python` コマンドから使えるようにし、[upd
 2. [update_resources_if_needed.py](update_resources_if_needed.py) がコンテストや問題の情報に不足があれば補助 JSON を更新します。
 3. [update_submission_files.py](update_submission_files.py) がコンテストIDと問題IDの組ごとに最新の AC 提出を選び、新規・変更分のコードと `.url` を保存して一覧を再生成します。言語と拡張子の対応は [extensions.csv](extensions.csv) にあります。
 
-言語が変わると以前の拡張子のファイルも残ります。また、一覧の生成時には Git の管理対象外の `.kn` も読み取ります。公開前に、一覧に載せる各問題の `.kn` と `.url` が両方ともコミットに含まれることを確認してください。
-
 ## ローカルでの確認と公開
 
 リポジトリのルートで `python -m http.server 8000 --bind 127.0.0.1` を実行し、ブラウザで <http://127.0.0.1:8000/> を開きます。
