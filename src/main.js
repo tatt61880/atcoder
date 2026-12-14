@@ -81,7 +81,7 @@
       p.setAttribute('id', 'total-num');
 
       const totalNumSpan = document.createElement('span');
-      totalNumSpan.textContent = `全${submissionsList.length}問`;
+      totalNumSpan.textContent = `KuinでACした問題 全${submissionsList.length}問`;
       p.appendChild(totalNumSpan);
 
       const totalNumNoteSpan = document.createElement('span');
