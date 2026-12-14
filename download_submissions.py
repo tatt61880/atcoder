@@ -187,6 +187,8 @@ def main() -> None:
     fetched_submissions = download_submissions(from_second)
 
     if len(fetched_submissions) == 0:
+        if not Path(OUTPUT_PATH).exists():
+            save_json([], OUTPUT_PATH)
         save_latest_ac_submissions(existing_submissions)
         print("取得できる提出はありません。")
         return
