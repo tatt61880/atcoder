@@ -193,7 +193,7 @@
 
   // 提出内容
   async function appendSubmissionInfo(contentsElem, submissionsList, baseUrl, targetContestId, targetProblemId) {
-    let foundCount = 0;
+    const jobs = [];
 
     for (const submission of submissionsList) {
       const contestId = submission.contest_id;
@@ -202,14 +202,12 @@
       const problemId = submission.problem_id;
       if (targetProblemId !== null && problemId !== targetProblemId) continue;
 
-      foundCount++;
-
       const contestTitle = submission.contest_title;
       const problemIndex = submission.problem_index;
       const name = submission.name;
 
       // コンテスト情報
-      if (foundCount === 1) {
+      if (jobs.length === 0) {
         if (targetProblemId === null) {
           document.title = `${contestTitle} - ${pageTitle}`;
         } else {
@@ -242,76 +240,101 @@
         appendExternalLink(contentsElem, '問題リンク: ', problemUrl, urlText);
       }
 
-      // AWC0100 の H〜O は非掲載の案内だけで、提出リンクはない。
-      const noticeOnly = contestId === 'awc0100' && /^awc0100_[h-o]$/.test(problemId);
-      const [submissionUrl, src] = await Promise.all([
-        noticeOnly ? null : getSubmissionUrl(baseUrl, contestId, problemId),
-        getSrc(baseUrl, contestId, problemId),
-      ]);
-
-      // 提出URL
-      if (!noticeOnly) {
-        const submissionUrlText = String(submissionUrl).replace(new RegExp('^https://atcoder.jp/contests/[^/]+(/.+)'), '$1');
-        appendExternalLink(contentsElem, '提出リンク: ', submissionUrl, submissionUrlText);
-      }
-
-      // 提出したソースコード
-      if (src !== null) {
-        const h4 = document.createElement('h4');
-        h4.textContent = '提出したソースコード (言語: Kuin)';
-        const header = document.createElement('div');
-        header.className = 'code-header';
-        header.appendChild(h4);
-        contentsElem.appendChild(header);
-
-        const copyButton = document.createElement('button');
-        copyButton.type = 'button';
-        copyButton.classList.add('code-copy-button');
-        copyButton.textContent = 'Copy';
-        header.appendChild(copyButton);
-
-        copyButton.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(src);
-            copyButton.textContent = 'Copied!';
-            copyButton.classList.add('copied');
-
-            setTimeout(() => {
-              copyButton.textContent = 'Copy';
-              copyButton.classList.remove('copied');
-            }, 1000);
-          } catch (error) {
-            console.error(error);
-            copyButton.textContent = 'Failed';
-
-            setTimeout(() => {
-              copyButton.textContent = 'Copy';
-            }, 1000);
-          }
-        });
-
-        const pre = document.createElement('pre');
-        pre.classList.add('code');
-        contentsElem.appendChild(pre);
-
-        const editor = await tryElemToKuinEditor(pre);
-        if (editor !== null) {
-          editor.setValue(src);
-          editor.navigateTo(0, 0);
-        } else {
-          pre.textContent = src;
-        }
-      } else {
-        const p = document.createElement('p');
-        p.className = 'data-load-error';
-        p.textContent = 'ソースコードの読み込みに失敗しました。';
-        contentsElem.appendChild(p);
-      }
+      const linkElem = document.createElement('div');
+      const codeElem = document.createElement('div');
+      contentsElem.append(linkElem, codeElem);
+      codeElem.textContent = '読み込み中…';
+      jobs.push({ contestId, problemId, linkElem, codeElem });
     }
 
-    if (foundCount === 0) {
+    if (jobs.length === 0) {
       const p = document.createElement('p');
       p.textContent = '該当する提出データが見つかりませんでした。';
+      contentsElem.appendChild(p);
+      return;
+    }
+
+    // 表示順は先に決め、Aceやほかの問題の表示を待たずに本文を埋める。
+    const aceReady = loadAce();
+    const queue = jobs.values();
+    async function loadNext() {
+      for (const { contestId, problemId, linkElem, codeElem } of queue) {
+        // AWC0100 の H〜O は非掲載の案内だけで、提出リンクはない。
+        const noticeOnly = contestId === 'awc0100' && /^awc0100_[h-o]$/.test(problemId);
+        await Promise.all([
+          noticeOnly
+            ? null
+            : getSubmissionUrl(baseUrl, contestId, problemId).then((url) => {
+                const text = String(url).replace(/^https:\/\/atcoder\.jp\/contests\/[^/]+(\/.+)/, '$1');
+                appendExternalLink(linkElem, '提出リンク: ', url, text);
+              }),
+          getSrc(baseUrl, contestId, problemId).then((src) => appendSourceCode(codeElem, src, aceReady)),
+        ]);
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(3, jobs.length) }, loadNext));
+  }
+
+  function appendSourceCode(contentsElem, src, aceReady) {
+    contentsElem.replaceChildren();
+    // 提出したソースコード
+    if (src !== null) {
+      const h4 = document.createElement('h4');
+      h4.textContent = '提出したソースコード (言語: Kuin)';
+      const header = document.createElement('div');
+      header.className = 'code-header';
+      header.appendChild(h4);
+      contentsElem.appendChild(header);
+
+      const copyButton = document.createElement('button');
+      copyButton.type = 'button';
+      copyButton.classList.add('code-copy-button');
+      copyButton.textContent = 'Copy';
+      header.appendChild(copyButton);
+
+      copyButton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(src);
+          copyButton.textContent = 'Copied!';
+          copyButton.classList.add('copied');
+
+          setTimeout(() => {
+            copyButton.textContent = 'Copy';
+            copyButton.classList.remove('copied');
+          }, 1000);
+        } catch (error) {
+          console.error(error);
+          copyButton.textContent = 'Failed';
+
+          setTimeout(() => {
+            copyButton.textContent = 'Copy';
+          }, 1000);
+        }
+      });
+
+      const pre = document.createElement('pre');
+      pre.classList.add('code', 'code-plain');
+      pre.textContent = src;
+      contentsElem.appendChild(pre);
+      aceReady
+        .then((ace) => {
+          if (!ace) return;
+          const editor = createKuinEditor(ace, pre);
+          editor.setValue(src);
+          editor.navigateTo(0, 0);
+        })
+        .catch((error) => {
+          console.error(error);
+          // 初期化の途中で失敗してもソースを読めるようにする。
+          const fallback = document.createElement('pre');
+          fallback.className = 'code code-plain';
+          fallback.textContent = src;
+          pre.replaceWith(fallback);
+        });
+    } else {
+      const p = document.createElement('p');
+      p.className = 'data-load-error';
+      p.textContent = 'ソースコードの読み込みに失敗しました。';
       contentsElem.appendChild(p);
     }
   }
@@ -372,12 +395,20 @@
     };
   }
 
-  async function tryElemToKuinEditor(elem) {
-    const ace = await window.loadKuinAce?.();
-    if (!ace) {
+  function loadAce() {
+    const script = document.getElementById('detail-assets').content.querySelector('script');
+    return new Promise((resolve) => {
+      script.onload = () => resolve(window.loadKuinAce?.());
+      script.onerror = () => resolve(null);
+      document.head.appendChild(script);
+    }).catch((error) => {
+      console.error(error);
       return null;
-    }
+    });
+  }
 
+  function createKuinEditor(ace, elem) {
+    elem.classList.remove('code-plain');
     const editor = ace.edit(elem);
     editor.setTheme('ace/theme/kuin');
     editor.session.setMode('ace/mode/kuin');

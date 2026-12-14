@@ -132,6 +132,21 @@ a:focus-visible {
 
 .code {
   margin: 0;
+  line-height: 1.25;
+}
+
+.code-plain {
+  padding: 0 10px;
+  overflow-x: auto;
+  font-family: Monaco, Menlo, 'Ubuntu Mono', Consolas, source-code-pro, monospace;
+  font-size: 16px;
+  tab-size: 4;
+}
+
+/* 末尾が改行なら、Ace と同じく最後の空行にも高さを持たせる。 */
+.code-plain::after {
+  display: inline-block;
+  content: '';
 }
 
 #total-num {
