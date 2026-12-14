@@ -10,6 +10,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from download_json import save_json
+
 ATCODER_BASE = "https://atcoder.jp/contests/"
 
 TMP_DIR = Path("tmp")
@@ -44,14 +46,6 @@ SOURCE_CODE_PATTERN = re.compile(
 def load_json(path: Path) -> Any:
     with path.open("r", encoding="utf-8") as file:
         return json.load(file)
-
-
-def save_json(data: Any, path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-
-    with path.open("w", encoding="utf-8") as file:
-        json.dump(data, file, ensure_ascii=False, indent=2)
-        file.write("\n")
 
 
 def load_json_list(path: Path) -> List[Dict[str, Any]]:
@@ -343,7 +337,7 @@ def update_kuin_submissions_json(
         )
         unique_problem_ids.add(problem_id)
 
-    save_json(records, KUIN_SUBMISSIONS_JSON)
+    save_json(records, KUIN_SUBMISSIONS_JSON, newline=True)
 
     print(f"{KUIN_SUBMISSIONS_JSON}: {len(records)}問（問題IDの重複分を除くと{len(unique_problem_ids)}問）")
 

@@ -1,10 +1,11 @@
 import gzip
 import json
+import tempfile
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, Union
 
 
 HEADERS = {
@@ -37,12 +38,24 @@ def download_json(url: str) -> Any:
         raise
 
 
-def save_json(data: Any, output_path: str) -> None:
+def save_json(data: Any, output_path: Union[str, Path], *, newline: bool = False) -> None:
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    with path.open("w", encoding="utf-8") as file:
-        json.dump(data, file, ensure_ascii=False, indent=2)
+    # 同じディレクトリで書き終えてから置換する。Windows では先にファイルを閉じる。
+    file = tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=path.parent, delete=False
+    )
+    temp_path = Path(file.name)
+    try:
+        with file:
+            json.dump(data, file, ensure_ascii=False, indent=2)
+            if newline:
+                file.write("\n")
+        temp_path.replace(path)
+    finally:
+        if temp_path.exists():
+            temp_path.unlink()
 
 
 def download_and_save_json(url: str, output_path: str, wait_seconds: float = 1.0) -> None:
