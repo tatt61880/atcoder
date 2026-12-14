@@ -309,21 +309,22 @@ def update_kuin_submissions_json(
     records: List[Dict[str, str]] = []
     unique_problem_ids = set()
 
-    for contest_id, problem_id in collect_kuin_cp_ids():
+    cp_ids = collect_kuin_cp_ids()
+    for contest_id, problem_id in cp_ids:
         problem_index = cp_problem_index_map.get((contest_id, problem_id))
         problem_name = problem_name_map.get(problem_id)
         contest_title = contest_title_map.get(contest_id)
 
-        if problem_index is None:
+        if not problem_index:
             print(f"Error: {contest_id}/{problem_id} の problem_index が見つかりません。")
             continue
 
-        if problem_name is None:
+        if not problem_name:
             print(f"Error: {contest_id}/{problem_id} の問題名が見つかりません。")
             continue
 
-        if contest_title is None:
-            print(f"Error: {contest_id} のコンテスト名が見つかりません。")
+        if not contest_title:
+            print(f"Error: {contest_id}/{problem_id} のコンテスト名が見つかりません。")
             continue
 
         records.append(
@@ -336,6 +337,10 @@ def update_kuin_submissions_json(
             }
         )
         unique_problem_ids.add(problem_id)
+
+    missing = len(cp_ids) - len(records)
+    if missing:
+        raise RuntimeError(f"{missing}件の問題情報が不足しています。公開索引の更新を中止します。")
 
     save_json(records, KUIN_SUBMISSIONS_JSON, newline=True)
 
