@@ -27,6 +27,7 @@ EXTENSIONS_CSV = Path("extensions.csv")
 KUIN_SUBMISSIONS_JSON = SUBMISSIONS_DIR / "kuinSubmissions.json"
 
 WAIT_SECONDS = 3.0
+NO_SOURCE_RETRY_HOURS = 24
 
 HEADERS = {
     "User-Agent": (
@@ -205,20 +206,31 @@ def fetch_html(url: str) -> str:
         raise
 
 
-def load_or_fetch_html(contest_id: str, submission_id: int, url: str) -> str:
+def load_or_fetch_source(contest_id: str, submission_id: int, url: str) -> Optional[str]:
     html_path = make_html_path(contest_id, submission_id)
+    cached_html = read_text_if_exists(html_path)
+    if cached_html is not None:
+        code = extract_source_code(cached_html)
+        if code is not None:
+            return code
 
-    if html_path.exists():
-        cached_html = read_text_if_exists(html_path)
-
-        if cached_html is not None:
-            return cached_html
+    # コードが一時的に非公開の可能性もあるため、提出IDごとに再取得を待つ。
+    marker = html_path.with_suffix(".no-source")
+    if marker.exists() and time.time() - marker.stat().st_mtime < NO_SOURCE_RETRY_HOURS * 3600:
+        print(f"再取得を保留中です。すぐに再試行するには {marker} を削除してください。")
+        return None
 
     page_html = fetch_html(url)
-    write_text(html_path, page_html)
+    code = extract_source_code(page_html)
+    if code is None:
+        write_text(marker, "")
+        print(f"Warning: コードが見つからないため、{NO_SOURCE_RETRY_HOURS}時間は再取得を保留します。[{url}]")
+    else:
+        write_text(html_path, page_html)
+        if marker.exists():
+            marker.unlink()
     time.sleep(WAIT_SECONDS)
-
-    return page_html
+    return code
 
 
 def extract_source_code(page_html: str) -> Optional[str]:
@@ -227,7 +239,8 @@ def extract_source_code(page_html: str) -> Optional[str]:
     if match is None:
         return None
 
-    return html.unescape(match.group(1))
+    code = html.unescape(match.group(1))
+    return code if code.strip() else None
 
 
 def write_submission_url_file(path: Path, url: str) -> None:
@@ -397,12 +410,8 @@ def update_submission_files(
         print(f"[{index}/{len(targets)}] {contest_id}/{problem_id} {submission_id}")
 
         try:
-            page_html = load_or_fetch_html(contest_id, submission_id, url)
-            source_code = extract_source_code(page_html)
-
+            source_code = load_or_fetch_source(contest_id, submission_id, url)
             if source_code is None:
-                print(f"Error: Failed to find source code. [{contest_id}#{submission_id}]")
-                failed_count += 1
                 continue
 
             write_text(source_path, source_code)
