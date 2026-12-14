@@ -269,6 +269,24 @@ def collect_kuin_cp_ids() -> List[Tuple[str, str]]:
     return sorted(set(cp_ids))
 
 
+def sort_by_problem_index(records: List[Dict[str, str]]) -> None:
+    custom = {
+        row["contest_id"]
+        for row in records
+        if not re.fullmatch(r"[A-Z](?:[0-9]+)?|[0-9]+", row["problem_index"])
+    }
+
+    def key(row):
+        contest_id = row["contest_id"]
+        index = row["problem_index"]
+        if contest_id in custom:
+            return (contest_id, "", 0)
+        letter = index[:1] if index[:1].isalpha() else ""
+        return (contest_id, letter, int(index[len(letter):] or 0))
+
+    records.sort(key=key)
+
+
 def update_kuin_submissions_json(
     contest_title_map: Dict[str, str],
     problem_name_map: Dict[str, str],
@@ -310,6 +328,8 @@ def update_kuin_submissions_json(
     if missing:
         raise RuntimeError(f"{missing}件の問題情報が不足しています。公開索引の更新を中止します。")
 
+    # 再利用問題のIDと出題順は一致しない。ABS等の独自記号の順序は維持する。
+    sort_by_problem_index(records)
     save_json(records, KUIN_SUBMISSIONS_JSON, newline=True)
 
     print(f"{KUIN_SUBMISSIONS_JSON}: {len(records)}問（問題IDの重複分を除くと{len(unique_problem_ids)}問）")

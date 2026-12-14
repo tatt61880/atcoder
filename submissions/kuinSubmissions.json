@@ -6909,13 +6909,6 @@
     "name": "10yen Stamp"
   },
   {
-    "problem_id": "abc217_a",
-    "contest_id": "adt_all_20231108_2",
-    "contest_title": "AtCoder Daily Training ALL 2023/11/8 18:00start",
-    "problem_index": "B",
-    "name": "Lexicographic Order"
-  },
-  {
     "problem_id": "abc246_a",
     "contest_id": "adt_all_20231108_2",
     "contest_title": "AtCoder Daily Training ALL 2023/11/8 18:00start",
@@ -6923,11 +6916,11 @@
     "name": "Four Points"
   },
   {
-    "problem_id": "abc216_a",
-    "contest_id": "adt_all_20231109_2",
-    "contest_title": "AtCoder Daily Training ALL 2023/11/9 18:30start",
+    "problem_id": "abc217_a",
+    "contest_id": "adt_all_20231108_2",
+    "contest_title": "AtCoder Daily Training ALL 2023/11/8 18:00start",
     "problem_index": "B",
-    "name": "Signed Difficulty"
+    "name": "Lexicographic Order"
   },
   {
     "problem_id": "abc251_a",
@@ -6935,6 +6928,13 @@
     "contest_title": "AtCoder Daily Training ALL 2023/11/9 18:30start",
     "problem_index": "A",
     "name": "Six Characters"
+  },
+  {
+    "problem_id": "abc216_a",
+    "contest_id": "adt_all_20231109_2",
+    "contest_title": "AtCoder Daily Training ALL 2023/11/9 18:30start",
+    "problem_index": "B",
+    "name": "Signed Difficulty"
   },
   {
     "problem_id": "abc221_a",
@@ -7119,13 +7119,6 @@
     "name": "10yen Stamp"
   },
   {
-    "problem_id": "abc217_a",
-    "contest_id": "adt_easy_20231108_2",
-    "contest_title": "AtCoder Daily Training EASY 2023/11/8 18:00start",
-    "problem_index": "B",
-    "name": "Lexicographic Order"
-  },
-  {
     "problem_id": "abc246_a",
     "contest_id": "adt_easy_20231108_2",
     "contest_title": "AtCoder Daily Training EASY 2023/11/8 18:00start",
@@ -7133,11 +7126,11 @@
     "name": "Four Points"
   },
   {
-    "problem_id": "abc216_a",
-    "contest_id": "adt_easy_20231109_2",
-    "contest_title": "AtCoder Daily Training EASY 2023/11/9 18:30start",
+    "problem_id": "abc217_a",
+    "contest_id": "adt_easy_20231108_2",
+    "contest_title": "AtCoder Daily Training EASY 2023/11/8 18:00start",
     "problem_index": "B",
-    "name": "Signed Difficulty"
+    "name": "Lexicographic Order"
   },
   {
     "problem_id": "abc251_a",
@@ -7145,6 +7138,13 @@
     "contest_title": "AtCoder Daily Training EASY 2023/11/9 18:30start",
     "problem_index": "A",
     "name": "Six Characters"
+  },
+  {
+    "problem_id": "abc216_a",
+    "contest_id": "adt_easy_20231109_2",
+    "contest_title": "AtCoder Daily Training EASY 2023/11/9 18:30start",
+    "problem_index": "B",
+    "name": "Signed Difficulty"
   },
   {
     "problem_id": "abc221_a",
@@ -7462,18 +7462,18 @@
     "name": "Kyu in AtCoder"
   },
   {
-    "problem_id": "abc244_c",
-    "contest_id": "newjudge-2308-algorithm",
-    "contest_title": "新ジャッジテストコンテスト -Algorithm-",
-    "problem_index": "C",
-    "name": "Yamanote Line Game"
-  },
-  {
     "problem_id": "abc264_a",
     "contest_id": "newjudge-2308-algorithm",
     "contest_title": "新ジャッジテストコンテスト -Algorithm-",
     "problem_index": "A",
     "name": "\"atcoder\".substr()"
+  },
+  {
+    "problem_id": "abc244_c",
+    "contest_id": "newjudge-2308-algorithm",
+    "contest_title": "新ジャッジテストコンテスト -Algorithm-",
+    "problem_index": "C",
+    "name": "Yamanote Line Game"
   },
   {
     "problem_id": "nomura2020_a",
