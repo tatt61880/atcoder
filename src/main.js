@@ -259,17 +259,16 @@
       if (src !== null) {
         const h4 = document.createElement('h4');
         h4.textContent = '提出したソースコード (言語: Kuin)';
-        contentsElem.appendChild(h4);
-
-        const codeContainer = document.createElement('div');
-        codeContainer.classList.add('code-container');
-        contentsElem.appendChild(codeContainer);
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        header.appendChild(h4);
+        contentsElem.appendChild(header);
 
         const copyButton = document.createElement('button');
         copyButton.type = 'button';
         copyButton.classList.add('code-copy-button');
         copyButton.textContent = 'Copy';
-        codeContainer.appendChild(copyButton);
+        header.appendChild(copyButton);
 
         copyButton.addEventListener('click', async () => {
           try {
@@ -293,7 +292,7 @@
 
         const pre = document.createElement('pre');
         pre.classList.add('code');
-        codeContainer.appendChild(pre);
+        contentsElem.appendChild(pre);
 
         const editor = await tryElemToKuinEditor(pre);
         if (editor !== null) {
