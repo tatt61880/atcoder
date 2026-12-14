@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from download_json import save_json
+from download_submissions import make_latest_ac_submissions
 
 ATCODER_BASE = "https://atcoder.jp/contests/"
 
@@ -96,52 +97,6 @@ def find_extension(language: str, extension_pairs: List[Tuple[str, str]]) -> str
     return "unknown"
 
 
-def make_latest_ac_submissions(
-    submissions: List[Dict[str, Any]],
-) -> List[Dict[str, Any]]:
-    latest_by_cp: Dict[Tuple[str, str], Dict[str, Any]] = {}
-
-    for submission in submissions:
-        if submission.get("result") != "AC":
-            continue
-
-        contest_id = submission.get("contest_id")
-        problem_id = submission.get("problem_id")
-        epoch_second = submission.get("epoch_second")
-        submission_id = submission.get("id")
-
-        if (
-            not isinstance(contest_id, str)
-            or not isinstance(problem_id, str)
-            or not isinstance(epoch_second, int)
-            or not isinstance(submission_id, int)
-        ):
-            continue
-
-        key = (contest_id, problem_id)
-        previous = latest_by_cp.get(key)
-
-        if previous is None:
-            latest_by_cp[key] = submission
-            continue
-
-        previous_epoch_second = previous.get("epoch_second", 0)
-        previous_id = previous.get("id", 0)
-
-        if (epoch_second, submission_id) > (previous_epoch_second, previous_id):
-            latest_by_cp[key] = submission
-
-    return sorted(
-        latest_by_cp.values(),
-        key=lambda submission: (
-            submission.get("contest_id", ""),
-            submission.get("problem_id", ""),
-            submission.get("epoch_second", 0),
-            submission.get("id", 0),
-        ),
-    )
-
-
 def make_submission_url(contest_id: str, submission_id: int) -> str:
     return f"{ATCODER_BASE}{contest_id}/submissions/{submission_id}"
 
@@ -179,7 +134,7 @@ def is_url_file_current(path: Path, url: str) -> bool:
     if text is None:
         return False
 
-    return f"URL={url}" in text
+    return f"URL={url}" in text.splitlines()
 
 
 def needs_update(source_path: Path, url_path: Path, url: str) -> bool:
@@ -368,6 +323,11 @@ def update_submission_files(
 
     targets: List[Tuple[Dict[str, Any], str, str, Path, Path]] = []
 
+    kuin_pairs = {
+        (row["contest_id"], row["problem_id"])
+        for row in latest_ac_submissions
+        if find_extension(row.get("language") or "", extension_pairs) == "kn"
+    }
     for submission in latest_ac_submissions:
         contest_id = submission.get("contest_id")
         problem_id = submission.get("problem_id")
@@ -390,6 +350,16 @@ def update_submission_files(
         url = make_submission_url(contest_id, submission_id)
         source_path = make_source_path(contest_id, problem_id, extension)
         url_path = make_url_path(contest_id, problem_id)
+        # 公開ページが参照する <問題ID>.url は、.kn があれば必ずKuin用に残す。
+        if extension != "kn" and (
+            (contest_id, problem_id) in kuin_pairs
+            or make_source_path(contest_id, problem_id, "kn").exists()
+        ):
+            other_url_path = source_path.with_suffix(f".{extension}.url")
+            if source_path.exists() and is_url_file_current(url_path, url):
+                # 旧形式で他言語のURLが記録されていた場合は再取得せず移行する。
+                write_submission_url_file(other_url_path, url)
+            url_path = other_url_path
 
         if needs_update(source_path, url_path, url):
             targets.append((submission, url, extension, source_path, url_path))

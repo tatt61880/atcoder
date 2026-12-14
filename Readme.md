@@ -25,7 +25,7 @@ Windows で Python 3 を `python` コマンドから使えるようにし、[upd
 
 1. [download_submissions.py](download_submissions.py) が AtCoder Problems から提出履歴を取得します。初回は何日前から取得するかを入力します（既定は 10 日前）。次回以降は `tmp/submissions.json` の最新提出の 7 日前から再取得し、提出IDで統合します。
 2. [update_resources_if_needed.py](update_resources_if_needed.py) がコンテストや問題の情報に不足があれば補助 JSON を更新します。
-3. [update_submission_files.py](update_submission_files.py) がコンテストIDと問題IDの組ごとに最新の AC 提出を選び、新規・変更分のコードと `.url` を保存して一覧を再生成します。言語と拡張子の対応は [extensions.csv](extensions.csv) にあります。
+3. [update_submission_files.py](update_submission_files.py) がコンテストIDと問題IDの組ごとに最新の AC 提出と Kuin の最新 AC 提出を選び、新規・変更分のコードと `.url` を保存して一覧を再生成します。Kuin と別言語が混在する場合、`問題ID.url` は Kuin 用、`問題ID.拡張子.url` は別言語用です。言語と拡張子の対応は [extensions.csv](extensions.csv) にあります。
 
 ## ローカルでの確認と公開
 

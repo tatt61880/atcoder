@@ -124,8 +124,8 @@ def merge_submissions(
 def make_latest_ac_submissions(
     submissions: List[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
-    latest_by_cp_id: Dict[str, Dict[str, Any]] = {}
-
+    latest = {}
+    latest_kuin = {}
     for submission in submissions:
         if submission.get("result") != "AC":
             continue
@@ -143,21 +143,22 @@ def make_latest_ac_submissions(
         ):
             continue
 
-        cp_id = f"{contest_id}/{problem_id}"
-        previous = latest_by_cp_id.get(cp_id)
+        key = (contest_id, problem_id)
+        # 別言語で再ACした後も、公開するKuinコードにはKuinの提出IDが必要。
+        groups = [latest]
+        if "Kuin" in (submission.get("language") or ""):
+            groups.append(latest_kuin)
+        for group in groups:
+            previous = group.get(key)
+            if previous is None or (epoch_second, submission_id) > (
+                previous["epoch_second"], previous["id"]
+            ):
+                group[key] = submission
 
-        if previous is None:
-            latest_by_cp_id[cp_id] = submission
-            continue
-
-        previous_epoch_second = previous.get("epoch_second", 0)
-        previous_id = previous.get("id", 0)
-
-        if (epoch_second, submission_id) > (previous_epoch_second, previous_id):
-            latest_by_cp_id[cp_id] = submission
-
+    by_id = {row["id"]: row for row in latest.values()}
+    by_id.update({row["id"]: row for row in latest_kuin.values()})
     return sorted(
-        latest_by_cp_id.values(),
+        by_id.values(),
         key=lambda submission: (
             submission.get("contest_id", ""),
             submission.get("problem_id", ""),
