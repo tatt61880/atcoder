@@ -357,6 +357,20 @@
       header.appendChild(h4);
       contentsElem.appendChild(header);
 
+      const label = document.createElement('label');
+      label.className = 'wrap-option';
+      const wrap = document.createElement('input');
+      wrap.type = 'checkbox';
+      label.append(wrap, '折り返す');
+      header.appendChild(label);
+
+      // Aceの読み込み前や読み込みに失敗した場合も折り返しを切り替えられる。
+      let editor = null;
+      wrap.addEventListener('change', () => {
+        contentsElem.classList.toggle('wrap-lines', wrap.checked);
+        editor?.session.setUseWrapMode(wrap.checked);
+      });
+
       const copyButton = document.createElement('button');
       copyButton.type = 'button';
       copyButton.classList.add('code-copy-button');
@@ -390,13 +404,15 @@
       aceReady
         .then((ace) => {
           if (!ace) return;
-          const editor = createKuinEditor(ace, pre);
+          editor = createKuinEditor(ace, pre);
+          editor.session.setUseWrapMode(wrap.checked);
           editor.setValue(src);
           editor.navigateTo(0, 0);
         })
         .catch((error) => {
           console.error(error);
           // 初期化の途中で失敗してもソースを読めるようにする。
+          editor = null;
           const fallback = document.createElement('pre');
           fallback.className = 'code code-plain';
           fallback.textContent = src;
