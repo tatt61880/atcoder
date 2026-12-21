@@ -598,13 +598,19 @@
   }
 
   function bindCheckboxSetting(input, storageKey, onChange) {
-    try {
-      input.checked = localStorage.getItem(storageKey) === 'true';
-    } catch {
-      // 保存済みの設定を読めない場合は未チェックのままにする。
+    const saved = history.state?.[storageKey];
+    if (typeof saved === 'boolean') {
+      input.checked = saved;
+    } else {
+      try {
+        input.checked = localStorage.getItem(storageKey) === 'true';
+      } catch {
+        // 保存済みの設定を読めない場合は未チェックのままにする。
+      }
     }
 
     input.addEventListener('change', () => {
+      saveHistoryValue(storageKey, input.checked);
       try {
         localStorage.setItem(storageKey, input.checked ? 'true' : 'false');
       } catch {
