@@ -64,7 +64,7 @@
       const link = event.target.closest('a');
       if (link === null) return;
 
-      const top = link.closest('tr').getBoundingClientRect().top;
+      const top = link.getBoundingClientRect().top;
       saveHistoryValue('listPosition', { href: link.href, top });
     });
 
@@ -85,7 +85,13 @@
 
       requestAnimationFrame(() => {
         if (!link.isConnected) return;
-        window.scrollBy(0, link.closest('tr').getBoundingClientRect().top - saved.top);
+        const { top, height } = link.getBoundingClientRect();
+        const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+        if (saved.top < headerBottom || saved.top + height > window.innerHeight) {
+          link.scrollIntoView({ block: 'center', inline: 'nearest' });
+        } else {
+          window.scrollBy(0, top - saved.top);
+        }
       });
     }
   }
