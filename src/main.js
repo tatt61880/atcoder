@@ -57,7 +57,7 @@
     }
   }
 
-  function bindListPosition(tbody) {
+  function bindListPosition(tbody, tablePager) {
     tbody.addEventListener('click', (event) => {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
@@ -65,7 +65,7 @@
       if (link === null) return;
 
       const top = link.getBoundingClientRect().top;
-      saveHistoryValue('listPosition', { href: link.href, top });
+      saveHistoryValue('listPosition', { beginIndex: tablePager.getBeginIndex(), href: link.href, top });
     });
 
     // 一覧を再構築した場合と、ブラウザーがページ全体を復元した場合の両方に対応する。
@@ -78,13 +78,14 @@
       const saved = history.state?.listPosition;
       if (!saved) return;
       saveHistoryValue('listPosition', null);
-      if (!Number.isFinite(saved.top)) return;
+      if (saved.beginIndex !== tablePager.getBeginIndex() || !Number.isFinite(saved.top)) return;
 
       const link = Array.from(tbody.querySelectorAll('a')).find((a) => a.href === saved.href);
       if (!link) return;
 
       requestAnimationFrame(() => {
         if (!link.isConnected) return;
+        link.focus({ preventScroll: true });
         const { top, height } = link.getBoundingClientRect();
         const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
         if (saved.top < headerBottom || saved.top + height > window.innerHeight) {
@@ -186,7 +187,7 @@
 
     tablePager.setOnChange(renderContestTable);
     renderContestTable();
-    bindListPosition(tbody);
+    bindListPosition(tbody, tablePager);
 
     function renderContestTable() {
       tbody.replaceChildren();
