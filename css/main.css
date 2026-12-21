@@ -240,6 +240,10 @@ a:focus-visible {
   }
 }
 
+.submission-notice {
+  white-space: pre-line;
+}
+
 .data-load-error {
   font-size: 0.95em;
   font-style: italic;

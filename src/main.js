@@ -247,6 +247,8 @@
       const contestTitle = submission.contest_title;
       const problemIndex = submission.problem_index;
       const name = submission.name;
+      // AWC0100 の H〜O にはソースの代わりに案内文が保存されている。
+      const noticeOnly = contestId === 'awc0100' && /^awc0100_[h-o]$/.test(problemId);
 
       // コンテスト情報
       if (jobs.length === 0) {
@@ -263,9 +265,11 @@
         const contestUrl = getContestUrl(contestId);
         appendExternalLink(contentsElem, 'コンテストリンク: ', contestUrl);
 
-        const mySubmissionUrl = contestUrl + 'submissions?f.User=' + myId;
-        const mySubmissionUrlText = String(mySubmissionUrl).replace(new RegExp('^https://atcoder.jp/contests/[^/]+(/.+)'), '$1');
-        appendExternalLink(contentsElem, '提出一覧リンク: ', mySubmissionUrl, mySubmissionUrlText);
+        if (!noticeOnly || targetProblemId === null) {
+          const mySubmissionUrl = contestUrl + 'submissions?f.User=' + myId;
+          const mySubmissionUrlText = String(mySubmissionUrl).replace(new RegExp('^https://atcoder.jp/contests/[^/]+(/.+)'), '$1');
+          appendExternalLink(contentsElem, '提出一覧リンク: ', mySubmissionUrl, mySubmissionUrlText);
+        }
       }
 
       // 問題名
@@ -286,7 +290,7 @@
       const codeElem = document.createElement('div');
       contentsElem.append(linkElem, codeElem);
       codeElem.textContent = '読み込み中…';
-      jobs.push({ contestId, problemId, linkElem, codeElem });
+      jobs.push({ contestId, problemId, linkElem, codeElem, noticeOnly });
     }
 
     if (jobs.length === 0) {
@@ -297,19 +301,25 @@
     }
 
     // 表示順は先に決め、Aceやほかの問題の表示を待たずに本文を埋める。
-    const aceReady = loadAce();
+    const aceReady = jobs.some((job) => !job.noticeOnly) ? loadAce() : null;
     const queue = jobs.values();
     async function loadNext() {
-      for (const { contestId, problemId, linkElem, codeElem } of queue) {
-        // AWC0100 の H〜O は非掲載の案内だけで、提出リンクはない。
-        const noticeOnly = contestId === 'awc0100' && /^awc0100_[h-o]$/.test(problemId);
+      for (const { contestId, problemId, linkElem, codeElem, noticeOnly } of queue) {
+        if (noticeOnly) {
+          const notice = await getSrc(baseUrl, contestId, problemId);
+          const heading = document.createElement('h4');
+          heading.textContent = 'ソースコード非掲載';
+          const message = document.createElement('p');
+          message.className = notice === null ? 'data-load-error' : 'submission-notice';
+          message.textContent = notice === null ? '案内文の読み込みに失敗しました。' : notice.replace(/^; ?/gm, '').trim();
+          codeElem.replaceChildren(heading, message);
+          continue;
+        }
         await Promise.all([
-          noticeOnly
-            ? null
-            : getSubmissionUrl(baseUrl, contestId, problemId).then((url) => {
-                const text = String(url).replace(/^https:\/\/atcoder\.jp\/contests\/[^/]+(\/.+)/, '$1');
-                appendExternalLink(linkElem, '提出リンク: ', url, text);
-              }),
+          getSubmissionUrl(baseUrl, contestId, problemId).then((url) => {
+            const text = String(url).replace(/^https:\/\/atcoder\.jp\/contests\/[^/]+(\/.+)/, '$1');
+            appendExternalLink(linkElem, '提出リンク: ', url, text);
+          }),
           getSrc(baseUrl, contestId, problemId).then((src) => appendSourceCode(codeElem, src, aceReady)),
         ]);
       }
