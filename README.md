@@ -34,3 +34,7 @@ Windows で Python 3 を `python` コマンドから使えるようにし、[upd
 画面側の検査と自動整形には Node.js を使います。`npm ci` の後に `npm run lint` を実行してください。`make` は提出データの更新も行います。
 
 `main` にプッシュすると [GitHub Actions](.github/workflows/pages-hash.yml) がコミット済みのファイルを GitHub Pages に公開します。
+
+## 作者欄のロゴ
+
+[X](https://about.x.com/ja/who-we-are/brand-toolkit)、[Bluesky](https://bsky.social/about/support/icons)、[GitHub](https://brand.github.com/foundations/logo) のロゴの権利は各社に帰属します。
