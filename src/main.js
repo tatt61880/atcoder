@@ -49,6 +49,47 @@
     contentsElem.append(loadingMessage);
   }
 
+  function saveHistoryValue(key, value) {
+    try {
+      history.replaceState({ ...history.state, [key]: value }, '');
+    } catch {
+      // 閲覧履歴を更新できない場合もリンクや表示設定の操作を妨げない。
+    }
+  }
+
+  function bindListPosition(tbody) {
+    tbody.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+      const link = event.target.closest('a');
+      if (link === null) return;
+
+      const top = link.closest('tr').getBoundingClientRect().top;
+      saveHistoryValue('listPosition', { href: link.href, top });
+    });
+
+    // 一覧を再構築した場合と、ブラウザーがページ全体を復元した場合の両方に対応する。
+    restorePosition();
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) restorePosition();
+    });
+
+    function restorePosition() {
+      const saved = history.state?.listPosition;
+      if (!saved) return;
+      saveHistoryValue('listPosition', null);
+      if (!Number.isFinite(saved.top)) return;
+
+      const link = Array.from(tbody.querySelectorAll('a')).find((a) => a.href === saved.href);
+      if (!link) return;
+
+      requestAnimationFrame(() => {
+        if (!link.isConnected) return;
+        window.scrollBy(0, link.closest('tr').getBoundingClientRect().top - saved.top);
+      });
+    }
+  }
+
   // ACコード一覧
   async function appendAcList(contentsElem, submissionsList) {
     const updateContestNameVisibility = appendContestNameOption(contentsElem);
@@ -139,6 +180,7 @@
 
     tablePager.setOnChange(renderContestTable);
     renderContestTable();
+    bindListPosition(tbody);
 
     function renderContestTable() {
       tbody.replaceChildren();
