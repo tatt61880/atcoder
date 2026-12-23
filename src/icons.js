@@ -204,6 +204,66 @@
     ctx.restore();
   }
 
+  // 灰色から赤色まで、レートが400上がるごとに一段下の子に視点を移す。
+  const levels = [
+    ['#96989d', '#81858d', '#424951'],
+    ['#ae6f42', '#98592d', '#582600'],
+    green,
+    cyan,
+    blue,
+    ['#d5b711', '#be9c0c', '#7a6300'],
+    ['#fb912e', '#e5811e', '#9e4313'],
+    ['#ef5250', '#d53737', '#790016'],
+  ];
+
+  function rating(t) {
+    const step = clamp((t - 1.15) / 5.6) * 7;
+    const index = Math.floor(step);
+    const level = index + ease((step - index) / 0.88);
+    ctx.fillStyle = '#f2f6fc';
+    ctx.fillRect(-196, -154, 392, 308);
+    const camera = { center: 53, eye: -55, distance: 680 };
+    const higher = [];
+    for (let i = levels.length - 1; i >= 0; i--) {
+      const size = 45 * ratio ** (level - i);
+      // 頭上に積み重ねたときの収束点を固定し、全体の縮尺だけを変える。
+      const top = -128 + (2 * size * ratio) / (1 - ratio);
+      // 頭の奥の角まで画面の下に隠れたら描画しない。
+      const far = camera.distance / (camera.distance + Math.SQRT2 * size);
+      if (camera.eye + (top - camera.eye) * far > 155) continue;
+      const bottom = top + 2 * size;
+      // 視線より上では、下の子の頭が上の子の足を隠す。
+      if (top < camera.eye) higher.push([levels[i], bottom, size]);
+      else character(levels[i], bottom, size, camera);
+    }
+    for (const [palette, bottom, size] of higher) character(palette, bottom, size, camera);
+
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.roundRect(-180, -140, 98, 280, 12);
+    ctx.fill();
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 17px system-ui, sans-serif';
+    for (const [i, [color]] of levels.entries()) {
+      const y = 34 * i - 119;
+      const active = i === Math.round(level);
+      if (active) {
+        ctx.fillStyle = '#213757';
+        ctx.beginPath();
+        ctx.roundRect(-175, y - 15, 88, 30, 7);
+        ctx.fill();
+      }
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(-158, y, 8, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = active ? '#fff' : '#354765';
+      ctx.fillText(String(i * 400), -101, y + 6);
+    }
+  }
+
+  bind('.profile-icon', 8.37, 4.38, rating);
+
   function judge(t) {
     ctx.fillStyle = '#f2f6fc';
     ctx.fillRect(-196, -154, 392, 308);
