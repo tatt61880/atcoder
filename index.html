@@ -26,13 +26,16 @@
   <script defer src="./lib/table-pager.js"></script>
 
   <script defer src="./src/header.js"></script>
+  <script defer src="./src/icons.js"></script>
   <script defer src="./src/main.js"></script>
 </head>
 
 <body>
   <div id="contents">
     <header class="page-header">
-      <img src="./images/apple-touch-icon.png?2026.04.21" width="40" height="40" alt="">
+      <button type="button" class="icon-button logo-icon" aria-label="3体が順にジャンプしてACを獲得するアニメーションを再生" disabled>
+        <img src="./images/apple-touch-icon.png?2026.04.21" width="40" height="40" alt="">
+      </button>
       <h1><a id="page-title">tatt61880によるAtCoderでのACコード</a></h1>
     </header>
 
@@ -95,6 +98,9 @@
       </div>
     </footer>
   </div>
+  <dialog class="icon-show" aria-label="アニメーション（タップまたはEscで閉じる）">
+    <canvas></canvas>
+  </dialog>
 </body>
 
 </html>
