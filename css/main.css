@@ -491,7 +491,11 @@ a:focus-visible {
 
   .main-table th,
   .main-table td {
-    padding: 2px;
+    padding: 2px 0.25em;
+  }
+
+  .main-table td:first-child {
+    padding-inline: 0.5em;
   }
 
   #total-num {
@@ -504,7 +508,8 @@ a:focus-visible {
   }
 
   .main-table th:first-child {
-    width: 34%;
+    box-sizing: border-box;
+    width: 35%;
   }
 
   a.submit-link {
