@@ -266,6 +266,12 @@ a:focus-visible {
 
 .profile-icon {
   grid-row: span 3;
+  width: 100px;
+}
+
+.profile-icon img {
+  width: 100%;
+  height: auto;
 }
 
 .profile-name {
@@ -358,6 +364,8 @@ a:focus-visible {
 @media (width <= 42em) {
   .profile-icon {
     grid-row: auto;
+    justify-self: end;
+    width: 56px;
   }
 
   .profile-links {
