@@ -315,6 +315,13 @@ a:focus-visible {
   object-fit: contain;
 }
 
+@media (forced-colors: active) {
+  .profile-links img {
+    forced-color-adjust: none;
+    background-color: #ffffff;
+  }
+}
+
 .profile-sites {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
