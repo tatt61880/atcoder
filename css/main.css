@@ -337,7 +337,8 @@ a:focus-visible {
   margin: 0;
 }
 
-.profile-links a {
+.profile-links a,
+.external-url a {
   display: flex;
   gap: 0.2em;
   align-items: center;
@@ -345,12 +346,14 @@ a:focus-visible {
   text-underline-offset: 0.15em;
 }
 
-.profile-links a[target='_blank']::after {
+.profile-links a[target='_blank']::after,
+a[rel~='external']::after {
   content: '↗';
 }
 
 @supports (mask: none) {
-  .profile-links a[target='_blank']::after {
+  .profile-links a[target='_blank']::after,
+  a[rel~='external']::after {
     flex: none;
     width: 1em;
     height: 1em;

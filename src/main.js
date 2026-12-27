@@ -451,9 +451,11 @@
       const a = document.createElement('a');
       a.href = url;
       a.target = '_blank';
-      a.rel = 'noopener noreferrer';
+      a.rel = 'external noopener noreferrer';
 
-      appendUrlTextWithBreaks(a, urlText);
+      const text = document.createElement('span');
+      appendUrlTextWithBreaks(text, urlText);
+      a.appendChild(text);
       elem.appendChild(a);
     }
   }
