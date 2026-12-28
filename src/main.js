@@ -348,10 +348,10 @@
 
   function appendSourceCode(contentsElem, src, aceReady) {
     contentsElem.replaceChildren();
-    // 提出したソースコード
+    // ソースコード
     if (src !== null) {
       const h4 = document.createElement('h4');
-      h4.textContent = '提出したソースコード (言語: Kuin)';
+      h4.textContent = 'ソースコード (言語: Kuin)';
       const header = document.createElement('div');
       header.className = 'code-header';
       header.appendChild(h4);
