@@ -109,6 +109,21 @@
     }
   }
 
+  function takeListContestId() {
+    const url = new URL(location.href);
+    const contestId = url.searchParams.get('list');
+    if (contestId === null) return null;
+
+    // 一覧でページを切り替えた後は、戻る操作や再読み込みで履歴の位置を優先する。
+    url.searchParams.delete('list');
+    try {
+      history.replaceState(history.state, '', url);
+    } catch {
+      // URLを変更できない環境でも該当コンテストを表示する。
+    }
+    return contestId;
+  }
+
   // ACコード一覧
   async function appendAcList(contentsElem, submissionsList) {
     const updateContestNameVisibility = appendContestNameOption(contentsElem);
@@ -196,10 +211,20 @@
     }
 
     const contestEntries = Array.from(contestMap.entries());
+    const listContestId = takeListContestId();
+    const index = listContestId === null ? -1 : contestEntries.findIndex(([id]) => id === listContestId);
+    if (index >= 0) tablePager.moveToIndex(index);
 
     tablePager.setOnChange(renderContestTable);
     renderContestTable();
     bindListPosition(tbody, tablePager);
+
+    if (index >= 0) {
+      const row = tbody.rows[index - tablePager.getBeginIndex()];
+      const link = row.querySelector('.contest-link');
+      link.focus({ preventScroll: true });
+      link.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
 
     function renderContestTable() {
       tbody.replaceChildren();
