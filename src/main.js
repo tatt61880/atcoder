@@ -32,6 +32,9 @@
       return;
     }
 
+    if (targetContestId !== null) {
+      appendBreadcrumb(document.querySelector('a.logo-icon').href, '提出詳細');
+    }
     appendLoadingMessage(contentsElem);
 
     const submissionsList = await getSubmissionsList(baseUrl);
@@ -51,6 +54,59 @@
     } else {
       await appendSubmissionInfo(contentsElem, submissionsList, baseUrl, targetContestId, targetProblemId);
     }
+  }
+
+  function appendBreadcrumb(parentUrl, label) {
+    const current = document.querySelector('.breadcrumbs [aria-current]');
+    const item = document.createElement('li');
+    item.append(createInternalLink(parentUrl, current.textContent));
+    current.parentElement.before(item);
+    current.textContent = label;
+    return item;
+  }
+
+  function initContestBreadcrumb(contest) {
+    const list = contest.parentElement;
+    const nav = list.parentElement;
+    const slot = document.createElement('li');
+    const toggle = document.createElement('button');
+    contest.id = 'contest-crumb';
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', contest.id);
+    slot.className = 'toggle';
+    slot.append(toggle);
+    contest.before(slot);
+
+    function show(expanded) {
+      contest.hidden = !slot.hidden && !expanded;
+      toggle.textContent = expanded ? '×' : '…';
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.setAttribute('aria-label', expanded ? 'コンテストへのリンクを折りたたむ' : 'コンテストへのリンクを表示');
+    }
+
+    function fit() {
+      // 省略ボタンを除く全項目の幅を測り、収まらないときだけコンテストを折りたたむ。
+      const focused = document.activeElement;
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      contest.hidden = false;
+      list.classList.add('measuring');
+      const fits = list.getBoundingClientRect().width <= nav.getBoundingClientRect().width;
+      list.classList.remove('measuring');
+      slot.hidden = fits;
+      show(!fits && (expanded || contest.contains(focused)));
+      if (fits && focused === toggle) contest.firstElementChild.focus({ preventScroll: true });
+    }
+
+    toggle.addEventListener('click', () => show(contest.hidden));
+    nav.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !slot.hidden && !contest.hidden) {
+        show(false);
+        toggle.focus({ preventScroll: true });
+      }
+    });
+    new ResizeObserver(() => requestAnimationFrame(fit)).observe(nav);
+    document.fonts.ready.then(fit);
+    fit();
   }
 
   function appendLoadingMessage(contentsElem) {
@@ -296,9 +352,12 @@
 
       // コンテスト情報
       if (jobs.length === 0) {
+        document.querySelector('.breadcrumbs [aria-current]').textContent = getContestNameShort(contestId);
         if (targetProblemId === null) {
           document.title = `${contestTitle} - ${pageTitle}`;
         } else {
+          const contest = appendBreadcrumb(getTaskPageUrl(contestId), problemIndex);
+          initContestBreadcrumb(contest);
           document.title = `${problemIndex} - ${name} - ${pageTitle}`;
         }
 
@@ -702,7 +761,7 @@
     }
   }
 
-  function getContestNameShort(contestId, contestName) {
+  function getContestNameShort(contestId, contestName = contestId) {
     {
       const m = contestId.match(/^(abc|arc|agc|awc)(\d+)$/);
       if (m) {
