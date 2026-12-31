@@ -31,10 +31,10 @@ Windows で Python 3 を `python` コマンドから使えるようにし、[upd
 
 リポジトリのルートで `python -m http.server 8000 --bind 127.0.0.1` を実行し、ブラウザで <http://127.0.0.1:8000/> を開きます。
 
-画面側の検査と自動整形には Node.js を使います。`npm ci` の後に `npm run lint` を実行してください。`make` は提出データの更新も行います。
+画面側の検査と自動整形には Node.js を使います。`npm ci` の後に `npm run lint` と `npm test` を実行してください。`make` は提出データの更新も行います。
 `npm run lint:check` はファイルを書き換えずに検査します。GitHub Pages には、整形チェックを含む検査に合格したコミットだけを公開します。
 
-`main` にプッシュすると [GitHub Actions](.github/workflows/pages-hash.yml) がコミット済みのファイルを GitHub Pages に公開します。
+`main` にプッシュすると [GitHub Actions](.github/workflows/pages-hash.yml) が公開用ファイルを選び、GitHub Pages に公開します。
 
 ## 作者欄のロゴ
 
